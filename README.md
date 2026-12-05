@@ -13,9 +13,6 @@
 6. [แผนภาพความสัมพันธ์ข้อมูล (Entity Relationship Diagram - ERD)](#-6-แผนภาพความสัมพันธ์ข้อมูล-erd)
 7. [บัญชีผู้ใช้งานสำหรับทดสอบระบบ (Default Seed Accounts)](#-7-บัญชีผู้ใช้งานสำหรับทดสอบระบบ)
 8. [คู่มือการติดตั้งและเริ่มใช้งาน (Getting Started Guide)](#-8-คู่มือการติดตั้งและเริ่มใช้งาน)
-9. [การเชื่อมต่อ Oracle Database & สคริปต์ SQL](#-9-การเชื่อมต่อ-oracle-database--สคริปต์-sql)
-10. [แนวทางการนำเสนอและตอบคำถามอาจารย์ (Presentation & Defense Guide)](#-10-แนวทางการนำเสนอและตอบคำถามอาจารย์)
-11. [คู่มือการแก้โค้ดเปลี่ยนสีธีมระบบ (Live Code Presentation Guide)](#-11-คู่มือการแก้โค้ดเปลี่ยนสีธีมระบบ-live-code-presentation-guide)
 
 ---
 
@@ -290,12 +287,12 @@ mut-shuttle-bus/
    cp .env.example .env
    ```
    ```env
-   DB_USER=DBT69071
-   DB_PASSWORD=57782
-   DB_HOST=203.209.54.16
-   DB_PORT=1521
-   DB_SERVICE=database1
-   PORT=5000
+   DB_USER=
+   DB_PASSWORD=
+   DB_HOSTช
+   DB_PORT=
+   DB_SERVICE=
+   PORT=
    ```
 5. รันเซิร์ฟเวอร์ Express:
    ```bash
@@ -304,117 +301,8 @@ mut-shuttle-bus/
 
 ---
 
-## 🗄️ 9. การเชื่อมต่อ Oracle Database & สคริปต์ SQL
 
-1. เปิดโปรแกรม **Oracle SQL Developer**
-2. เชื่อมต่อไปยัง Database ของคุณด้วย User ที่ตั้งไว้ใน `.env`
-3. เปิดไฟล์สคริปต์ SQL: `server/schema.sql`
-4. รันสคริปต์ทั้งหมด (กด `F5` ใน SQL Developer) เพื่อ:
-   - ทำการ Drop Table เดิมหากมีอยู่
-   - สร้างตารางครบทั้ง 13 ตารางตามโครงสร้าง Schema
-   - นำเข้าข้อมูลเริ่มต้น (Seed Data: พนักงาน, ผู้ใช้เบอร์โทรไม่มีขีด, สายรถ, รอบรถวันที่ Real-time `SYSDATE`, สิทธิ์ RBAC)
-5. ตรวจสอบข้อมูลในตารางด้วยคำสั่ง:
-   ```sql
-   SELECT * FROM trips WHERE service_date = TO_CHAR(SYSDATE, 'YYYY-MM-DD');
-   SELECT * FROM permissions;
-   ```
 
----
 
-## 🎤 10. แนวทางการนำเสนอและตอบคำถามอาจารย์ (Presentation & Defense Guide)
-
-### คำถามที่พบบ่อย (FAQ & Defense Points)
-
-1. **ถาม: ระบบป้องกันการสแกนตั๋วซ้ำ หรือสแกนตั๋วผิดรอบได้อย่างไร?**
-   - **ตอบ:** ฟังก์ชัน `checkInPassengerByQr` มีการตรวจสอบเงื่อนไขความถูกต้อง 4 ขั้นตอน:
-     1. ตรวจสอบว่า `qr_code` หรือรหัสตั๋วตรงกับในระบบหรือไม่
-     2. ตรวจสอบว่าตั๋วใบนี้เป็นของรอบรถที่กำลังเปิดวิ่งอยู่หรือไม่ (`targetTripId`)
-     3. ตรวจสอบว่ารอบรถเริ่มต้นเดินทางแล้วหรือไม่ (`trip.status === 'in_progress'`) หากยังไม่เริ่มจะไม่ยอมให้เช็คอิน
-     4. ตรวจสอบว่าผู้โดยสารถูกเช็คอินไปแล้ว หรือรถวิ่งเลยป้ายขึ้นรถไปแล้วหรือไม่ (`is_bus_passed`)
-
-2. **ถาม: ทำไมถึงออกแบบให้มีตาราง `permissions` และ `screens` แยกออกมาจากตาราง `positions`?**
-   - **ตอบ:** เป็นไปตามหลักการ **Dynamic RBAC (Role-Based Access Control)** และการออกแบบฐานข้อมูลในระดับ **3NF** เพื่อไม่ให้มีการฮาร์ดโค้ดสิทธิ์ไว้ในโปรแกรม ทำให้ผู้ดูแลระบบสามารถสร้างตำแหน่งใหม่ และกำหนดสิทธิ์การดูหรือแก้ไขในแต่ละหน้าจอได้ยืดหยุ่นผ่านฐานข้อมูล
-
-3. **ถาม: สถาปัตยกรรมระบบเป็นแบบใด และแก้ปัญหาข้อจำกัดทางเทคนิคอย่างไร?**
-   - **ตอบ:** ระบบเป็น **Client-Server Architecture** โดยมี REST API เป็นตัวกลางเชื่อมต่อกับ Oracle Database และมีระบบ Fallback Local State Synchronization ทำให้ระบบมีความทนทานสูง (High Availability) สามารถเปิดใช้งานและแสดงผลได้ต่อเนื่องแม้เครือข่ายออฟไลน์
-
----
-
-## 🎨 11. คู่มือการแก้โค้ดเปลี่ยนสีธีมระบบ (Live Code Presentation Guide)
-
-> 💡 **สถานการณ์ในการสอบโปรเจกต์:** หากอาจารย์สั่งว่า:
-> *"ถ้าต้องการเปลี่ยนสีธีมของเว็บเป็นสีอื่น (เช่น สีส้มประจำมหาวิทยาลัยมหานคร, สีเขียว, หรือสีแดง) ทำอย่างไร ลองแก้ในโค้ดให้ดูหน่อย"*
-> คุณสามารถเลือกวิธีสาธิตต่อหน้าอาจารย์ได้ 2 รูปแบบตามโจทย์ที่อาจารย์สั่ง:
-
----
-
-### ⚡ วิธีที่ 1: ใช้คำสั่งลัดใน VS Code เปลี่ยนสีทั้งระบบใน 3 วินาที (Global Search & Replace)
-วิธีนี้เหมาะที่สุดเมื่ออาจารย์บอกว่า *"ลองเปลี่ยนสีทั้งระบบให้ดูหน่อย"*:
-1. เปิดโฟลเดอร์โปรเจกต์ใน **VS Code**
-2. กดคีย์ลัด **`Ctrl + Shift + H`** (หรือ `Cmd + Shift + H` บน Mac) เพื่อเปิดหน้าต่างค้นหาและแทนที่ทั่วทั้งโปรเจกต์
-3. **ตัวอย่าง: เปลี่ยนจากสีน้ำเงิน (`blue`) เป็นสีส้มมหานคร (`orange` หรือ `amber`):**
-   - ช่องค้นหา (Search): `blue-600`
-   - ช่องแทนที่ (Replace): `orange-600`
-   - กดปุ่ม **Replace All** (หรือกด `Ctrl + Alt + Enter`)
-   - ช่องค้นหา: `blue-500` ➔ แทนที่: `orange-500`
-   - ช่องค้นหา: `blue-700` ➔ แทนที่: `orange-700`
-   - ช่องค้นหา: `blue-50` ➔ แทนที่: `orange-50`
-   - ช่องค้นหา: `indigo-600` ➔ แทนที่: `amber-600`
-4. กดคีย์ลัด **`Ctrl + K, S`** (Save All Files)
-5. สลับกลับไปที่หน้าเว็บเบราว์เซอร์ (`http://localhost:3000/`) หน้าจอทั้งหมดจะกลายเป็นสีส้มทันที
-
----
-
-### 🎯 วิธีที่ 2: ชี้จุดแก้โค้ดเฉพาะจุดสำคัญ (Component-Level Customization)
-หากอาจารย์ต้องการให้แก้เฉพาะจุดใดจุดหนึ่ง เช่น แถบหัวเว็บ, หน้าล็อกอิน, หรือปุ่มจองตั๋ว:
-
-#### 1) เปลี่ยนสีแถบหัวเว็บและโลโก้ (`src/components/Header.tsx`)
-- เปิดไฟล์ `src/components/Header.tsx` ดูที่บรรทัดประมาณ 29:
-  ```tsx
-  // โค้ดเดิม (สีน้ำเงิน-คราม):
-  <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-blue-700 via-indigo-600 to-blue-500 ...">
-
-  // เปลี่ยนเป็นสีส้มมหานคร (MUT Orange):
-  <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-orange-600 via-amber-500 to-orange-500 ...">
-
-  // หรือเปลี่ยนเป็นสีเขียว (Eco Green):
-  <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-emerald-500 ...">
-  ```
-
-#### 2) เปลี่ยนสีปุ่มในหน้าเข้าสู่ระบบ (`src/components/LoginForm.tsx`)
-- เปิดไฟล์ `src/components/LoginForm.tsx` ดูที่อ็อบเจกต์ `roleConfig` (บรรทัดประมาณ 105):
-  ```tsx
-  user: {
-    title: 'ผู้ใช้งานทั่วไป',
-    color: 'orange', // เปลี่ยนจาก 'blue' เป็น 'orange'
-    btnBg: 'bg-orange-600 hover:bg-orange-700 text-white shadow-orange-500/25',
-    activeTab: 'bg-orange-600 text-white shadow-sm',
-    borderAccent: 'border-orange-500 ring-orange-500/20',
-  }
-  ```
-
-#### 3) เปลี่ยนสีปุ่ม "จองที่นั่ง" ของผู้โดยสาร (`src/components/UserDashboard.tsx`)
-- ค้นหาคำว่า `"จองที่นั่ง"` หรือคลาสปุ่มจองตั๋ว:
-  ```tsx
-  // จากเดิม:
-  className="... bg-blue-600 hover:bg-blue-700 text-white shadow-blue-500/20 ..."
-
-  // เปลี่ยนเป็น:
-  className="... bg-orange-600 hover:bg-orange-700 text-white shadow-orange-500/20 ..."
-  ```
-
----
-
-### 🎨 ตารางเทียบสีมาตรฐานของ Tailwind CSS (Tailwind Color Reference Table)
-
-| โทนสี | รหัสคลาส Tailwind | ความหมาย/บริบทที่เหมาะสม | โทน Gradient ที่แนะนำ |
-|---|---|---|---|
-| **น้ำเงินมหานคร (Classic)** | `blue-600`, `blue-700` | ความน่าเชื่อถือ, มหาวิทยาลัย, ทางการ | `from-blue-700 via-indigo-600 to-blue-500` |
-| **ส้มมหานคร (MUT Brand)** | `orange-600`, `amber-500` | สีประจำ ม.มหานคร, พลังงาน, สดใส | `from-orange-600 via-amber-600 to-orange-500` |
-| **เขียวมรกต (Eco Transport)** | `emerald-600`, `teal-600` | ขนส่งสาธารณะอนุรักษ์สิ่งแวดล้อม | `from-emerald-700 via-teal-600 to-emerald-500` |
-| **ม่วงรอยัล (Modern Violet)**| `purple-600`, `indigo-600`| ระบบอัจฉริยะ, ความคิดสร้างสรรค์ | `from-purple-700 via-indigo-600 to-purple-500` |
-| **แดงทับทิม (Ruby Red)** | `rose-600`, `red-600` | โดดเด่น ชัดเจน ตื่นตัว | `from-rose-700 via-red-600 to-rose-500` |
-
----
 **มหาวิทยาลัยเทคโนโลยีมหานคร (MUT) | ภาควิชาวิศวกรรมคอมพิวเตอร์และเทคโนโลยีสารสนเทศ**
 
