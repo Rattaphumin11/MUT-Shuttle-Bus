@@ -90,7 +90,6 @@ mut-shuttle-bus/
 │   ├── schema.sql              # สคริปต์ DDL/DML สร้าง 13 ตารางและข้อมูล Seed บน Oracle
 │   ├── queries_and_reports.sql # ชุดคำสั่ง SQL รายงานสำหรับสอบนำเสนอ
 │   ├── package.json            # Node.js Express Backend Dependencies
-│   └── .env.example            # ไฟล์ตัวอย่างคอนฟิก Oracle DB Credentials
 │
 ├── src/                        # ซอร์สโค้ดหลักของแอปพลิเคชัน
 ├── package.json                # Root Dependencies & Dev Scripts
