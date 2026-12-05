@@ -1,0 +1,8 @@
+{
+  "name": "ระบบรถรับส่ง MUT Shuttle Bus",
+  "description": "ระบบจัดการและจองรถรับส่งมหาวิทยาลัยเทคโนโลยีมหานคร (MUT Shuttle Bus) พร้อมระบบลงทะเบียนสมาชิก เข้าสู่ระบบ 3 บทบาท และจองที่นั่ง",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
